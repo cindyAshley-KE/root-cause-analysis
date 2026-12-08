@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Root cause analysis: three marketplace problems | Cindy Ashley</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FDF6E8;--surface:#FFFBF2;--ink:#3B1F14;--muted:#6B5446;--line:#DCCDB6;--accent:#5C6325;--accent-ink:#FFF8EA;--mauve:#B58BA9;
+--f:"Poppins","Trebuchet MS",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2A1A12;--surface:#3A261C;--ink:#F4EBDD;--muted:#CDBBA8;--line:#5A4235;--accent:#B9C66B;--accent-ink:#2A1A12;--mauve:#C9A3BE}}
+:root[data-theme="dark"]{--bg:#2A1A12;--surface:#3A261C;--ink:#F4EBDD;--muted:#CDBBA8;--line:#5A4235;--accent:#B9C66B;--accent-ink:#2A1A12;--mauve:#C9A3BE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);line-height:1.65}
+h1,h2,h3{line-height:1.15;margin:0 0 .6em}
+h1{font-size:clamp(2rem,6vw,3.3rem);font-weight:800;letter-spacing:-.03em}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1rem;font-weight:600;margin-top:1.8rem}
+a{color:var(--accent)}
+p{margin:0 0 1em;max-width:66ch}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.lede{color:var(--muted);font-size:1.05rem}
+.note{font-size:.82rem;color:var(--muted)}
+.method{display:grid;gap:.8rem;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:1.5rem 0 3rem;counter-reset:m}
+.method li{counter-increment:m;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:.9rem;font-size:.85rem}
+.method li::before{content:counter(m);display:block;font-weight:700;font-size:1.2rem;color:var(--accent)}
+.tabs{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.tabs button{font:600 .9rem var(--f);padding:.6rem 1.1rem;border-radius:99px;border:2px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:3px solid var(--mauve);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.8rem;margin-bottom:1.5rem}
+.panel[hidden]{display:none}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:99px;padding:.1rem .7rem;background:var(--mauve);color:#2E1A10;margin-bottom:.6rem}
+.why{list-style:none;padding:0;margin:1rem 0;counter-reset:w}
+.why li{counter-increment:w;position:relative;padding:0 0 1.1rem 3rem;border-left:3px solid var(--line);margin-left:1rem}
+.why li:last-child{border-left-color:transparent;padding-bottom:0}
+.why li::before{content:counter(w);position:absolute;left:-1rem;top:0;width:2rem;height:2rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.why b{display:block;font-size:.82rem;color:var(--muted);font-weight:500}
+.why em{font-style:normal;display:inline-block;margin-left:.5rem;font-size:.72rem;border:1px solid var(--line);border-radius:99px;padding:0 .6rem;color:var(--muted)}
+.root{border-left:6px solid var(--mauve);background:var(--bg);border-radius:0 12px 12px 0;padding:1rem 1.2rem;margin:1.4rem 0;font-weight:500}
+.root span{display:block;font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
+ul{padding-left:1.2rem;margin:.3rem 0 1rem}
+li{margin-bottom:.3rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:.55rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted)}
+.wide{overflow-x:auto}
+.two{display:grid;gap:2rem;grid-template-columns:1fr 1fr}
+@media (max-width:760px){.method{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.panel{padding:1.2rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="note"><a href="https://cindyashley-ke.github.io/">&larr; Back to Cindy Ashley&rsquo;s portfolio</a></p>
+<h1>Root cause analysis: three marketplace problems</h1>
+<p class="lede">Three analyses of real operations problems on a marketplace of customers, vendors, and riders. The first two led to shipped fixes. The third is still being solved, so it shows how I analyse before a fix exists.</p>
+
+<h2 style="margin-top:2.5rem">How I run an RCA</h2>
+<ol class="method">
+<li>State the problem in one sentence, and who is affected.</li>
+<li>Describe the impact and gather evidence. No invented numbers.</li>
+<li>Ask &ldquo;why?&rdquo; until the cause is something a process or system change can fix.</li>
+<li>Write one root cause, choose a fix, and agree how I will know it worked.</li>
+</ol>
+<p class="note">I avoid stopping at blame. &ldquo;The rider cheated&rdquo; is a symptom. The cause is the system that made it easy and rewarding.</p>
+
+<div class="tabs" role="tablist" aria-label="Choose an analysis">
+<button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">1. False deliveries</button>
+<button role="tab" id="t2" aria-controls="p2" aria-selected="false" type="button">2. Missed refunds</button>
+<button role="tab" id="t3" aria-controls="p3" aria-selected="false" type="button">3. Slow acceptance</button>
+</div>
+
+<section class="panel" id="p1" role="tabpanel" aria-labelledby="t1">
+<span class="tag">Fixed</span>
+<h2>Orders marked delivered but never received</h2>
+<p><strong>Problem:</strong> Customers reported, often days later, that an order never arrived even though the app showed it as delivered. This happened roughly weekly.</p>
+<p><strong>Impact:</strong> Customers lost money and trust. With large order volumes, the team could not call every customer and rider to check.</p>
+<h3>Evidence</h3>
+<ul><li>Recurring complaints, usually raised days after the order</li><li>Orders showing delivered with no customer confirmation</li><li>Complaints clustered in busy periods</li><li>A clear link between the Delivered tap and immediate cash withdrawal</li></ul>
+<h3>The 5 Whys</h3>
+<ol class="why">
+<li><b>Why did customers say they never got their orders?</b>The app showed them as delivered.</li>
+<li><b>Why did it show delivered?</b>The rider tapped Delivered without handing over the order.</li>
+<li><b>Why would a rider do that?</b>Tapping Delivered released earnings for withdrawal.</li>
+<li><b>Why was money released on a tap alone?</b>Nothing required the customer to confirm receipt.</li>
+<li><b>Why was that missing?</b>The design trusted a status that only the rider controlled.</li>
+</ol>
+<div class="root"><span>ROOT CAUSE</span>Payout depended on a delivery status that only the rider could set, with no confirmation from the customer.</div>
+<div class="two"><div><h3 style="margin-top:0">Fix and prevention</h3><ul><li><strong>Delivery code (OTP):</strong> the customer gives the rider a code at handover, and the order cannot complete without it.</li><li><strong>Withdrawal threshold:</strong> riders withdraw only after 5 completed orders, which removes the reward for completing one order early.</li></ul></div>
+<div><h3 style="margin-top:0">How I know it worked</h3><p>Complaints of &ldquo;delivered but never received&rdquo; stopped entirely.</p><p><strong>Lesson:</strong> when money moves on a self-reported status, require the other party to confirm it.</p></div></div>
+</section>
+
+<section class="panel" id="p2" role="tabpanel" aria-labelledby="t2">
+<span class="tag">Fixed</span>
+<h2>Cancelled orders that were never refunded</h2>
+<p><strong>Problem:</strong> When a customer or vendor cancelled an order, the refund was often forgotten or delayed.</p>
+<p><strong>Impact:</strong> Customers who paid for an order they never received had to chase support for their money. The manual work was hectic for the operations team and strained the system.</p>
+<h3>Evidence</h3>
+<ul><li>Refunds missed or delayed in busy periods, found through complaints and follow-ups</li><li>Refunds processed by hand, one by one</li><li>Two sources of cancellation, customer and vendor, each creating its own manual task</li></ul>
+<h3>The 5 Whys</h3>
+<ol class="why">
+<li><b>Why were customers not refunded?</b>Someone had to notice the cancellation and refund by hand.</li>
+<li><b>Why was it by hand?</b>The system recorded the cancellation but did not act on it.</li>
+<li><b>Why did refunds get forgotten?</b>Volume grew, and a person cannot track every cancellation.</li>
+<li><b>Why was there no safety net?</b>No check compared cancelled orders with refunds issued.</li>
+<li><b>Why was the refund tied to a person?</b>It was never designed as part of the cancellation itself.</li>
+</ol>
+<div class="root"><span>ROOT CAUSE</span>The refund depended on a person remembering to act, because the system did not trigger it when the order was cancelled.</div>
+<div class="two"><div><h3 style="margin-top:0">Fix and prevention</h3><ul><li><strong>Automatic refund</strong> to the customer&rsquo;s original payment method, M-Pesa or wallet, on any cancellation.</li><li><strong>Fee rule:</strong> a 10% fee applies only if the customer cancels while the vendor is already preparing the order.</li><li><strong>Visible record:</strong> cancelled orders show as refunded in the vendor&rsquo;s history, with the customer&rsquo;s reason saved as a note.</li></ul></div>
+<div><h3 style="margin-top:0">How I know it worked</h3><p>Refunds no longer depend on staff memory.</p><p><strong>Lesson:</strong> turn a repeated manual task into a rule triggered by the event itself.</p></div></div>
+</section>
+
+<section class="panel" id="p3" role="tabpanel" aria-labelledby="t3">
+<span class="tag">Working analysis</span>
+<h2>Slow order acceptance by vendors and riders</h2>
+<p><strong>Problem:</strong> Some orders wait too long before a vendor accepts or a rider takes the delivery. Customers react by cancelling, and the app already lists &ldquo;Vendor is taking too long to confirm&rdquo; and &ldquo;Rider is taking too long&rdquo; as cancellation reasons.</p>
+<p><strong>Impact:</strong> Customers wait without knowing what is happening, and some cancel. That means a refund, a lost sale for the vendor, and sometimes wasted preparation and a fee dispute.</p>
+<h3>What vendors and riders report</h3>
+<ul><li>Vendors say the app is &ldquo;not calling,&rdquo; meaning the new-order alert does not get their attention</li><li>Some vendors take a long time to start using the app, so it stays dormant</li><li>Many riders keep their apps off for long stretches, so they are offline when an order arrives</li><li>Orders come in at random with no steady flow, so riders have little reason to stay online</li></ul>
+<p class="note">These reports are not yet backed by numbers, so the causes below are strong hypotheses.</p>
+<h3>The 5 Whys, from the reports</h3>
+<ol class="why">
+<li><b>Why do customers cancel while waiting?</b>The order sits unaccepted. <em>seen in the cancel reasons</em></li>
+<li><b>Why does it sit unaccepted?</b>Vendors respond slowly and riders are offline. <em>reported</em></li>
+<li><b>Why do vendors respond slowly?</b>The alert does not get their attention, and some rarely open the app. <em>reported, check notification logs</em></li>
+<li><b>Why are riders offline?</b>Orders come at random, so staying online earns nothing for long stretches. <em>reported, check online time</em></li>
+<li><b>Why do orders come at random?</b>Demand is not steady across the day or area. <em>to verify with order data</em></li>
+</ol>
+<p><strong>The loop behind it:</strong> inconsistent orders mean vendors and riders stop watching their apps, so orders wait or get cancelled, so customers lose trust and order less, so orders become even less consistent.</p>
+<div class="root"><span>WORKING ROOT CAUSE</span>Orders arrive unevenly, so vendors and riders do not keep their apps open or watch for alerts, and the system has no time limit, reminder, or fallback when a request goes unanswered. Low engagement and slow acceptance feed each other.</div>
+<h3>What I would check first</h3>
+<ul><li>Time from order placed to accepted, for vendors and for riders</li><li>The same data by hour, day, and area</li><li>Orders cancelled before anyone accepts, by reason</li><li>Whether vendors and riders actually receive the alert (notification and app activity logs)</li><li>Rider online hours against order volume</li></ul>
+<h3>Options to test</h3>
+<div class="wide"><table>
+<tr><th>Option</th><th>Trade-off</th></tr>
+<tr><td>Reminder after a few minutes</td><td>Cheap, but depends on someone seeing it</td></tr>
+<tr><td>Escalate to admin or the next rider after a set time</td><td>Needs a backup to exist</td></tr>
+<tr><td>Automatic reassignment to the next rider</td><td>Needs enough riders online</td></tr>
+<tr><td>Automatic cancel and refund after a long wait</td><td>Costs the vendor a sale</td></tr>
+<tr><td>Acceptance time in a vendor scorecard</td><td>Needs enough data and a fair target</td></tr>
+<tr><td>A louder, repeating alert, plus a notifications check</td><td>Depends on phone settings</td></tr>
+<tr><td>Peak-hour incentives for riders</td><td>Costs money, needs peak hours known</td></tr>
+<tr><td>Vendor refresher and check-ins</td><td>Takes staff time</td></tr>
+</table></div>
+<h3>How I would measure success</h3>
+<ul><li>Median time to accept, for vendors and riders separately</li><li>Share of orders cancelled before acceptance</li><li>Cancellations citing &ldquo;too long&rdquo;</li><li>Share of vendors who open the app during opening hours</li></ul>
+<p><strong>Lesson:</strong> when a request can sit forever, the fix is a clock and a fallback, not asking people to be faster.</p>
+</section>
+
+<h2 style="margin-top:2.5rem">What the three have in common</h2>
+<p>All three came from a process that <strong>trusted one person to act, with no check and no fallback</strong>: a rider&rsquo;s status, a staff member&rsquo;s memory, and a vendor&rsquo;s or rider&rsquo;s response. The fixes follow one pattern: verify with the other party, trigger from the event, or add a time limit and a fallback.</p>
+<p class="note">Cindy Ashley, IT Support and Operations Officer. No customer, vendor, or rider data appears on this page.</p>
+</div>
+<script>
+(function(){
+var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+function show(i){tabs.forEach(function(t,j){var on=i===j;t.setAttribute('aria-selected',on);document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){show(i);});});
+show(0);
+})();
+</script>
+</body>
+</html>
